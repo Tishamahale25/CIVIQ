@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer Test - Exam Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .timer {
+            background: linear-gradient(45deg, #51cf66, #40c057);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .timer.warning {
+            background: linear-gradient(45deg, #ffc107, #e0a800);
+            animation: pulse 1s infinite;
+        }
+
+        .timer.danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            animation: pulse 0.5s infinite;
+        }
+
+        .controls {
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1><i class="fas fa-clock"></i> Timer Test</h1>
+        <p>Testing the timer functionality</p>
+        
+        <div class="timer" id="timer">
+            <i class="fas fa-clock"></i>
+            <span id="time-display">00:00</span>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="startTimer(60)">Test 1 Minute</button>
+            <button class="btn" onclick="startTimer(300)">Test 5 Minutes</button>
+            <button class="btn" onclick="startTimer(600)">Test 10 Minutes</button>
+            <button class="btn" onclick="stopTimer()">Stop Timer</button>
+        </div>
+        
+        <div class="status" id="status">
+            Timer Status: Ready
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 0;
+        let timerInterval = null;
+        const timerDisplay = document.getElementById('time-display');
+        const timer = document.getElementById('timer');
+        const status = document.getElementById('status');
+
+        function startTimer(duration) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            timeLeft = duration;
+            status.textContent = `Timer Status: Running (${duration} seconds)`;
+            
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimer(); // Initialize immediately
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            status.textContent = 'Timer Status: Stopped';
+            timer.className = 'timer';
+        }
+
+        function updateTimer() {
+            try {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                if (timerDisplay) {
+                    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+                
+                // Timer color changes based on remaining time
+                if (timeLeft <= 60) {
+                    timer.className = 'timer danger';
+                } else if (timeLeft <= 300) {
+                    timer.className = 'timer warning';
+                } else {
+                    timer.className = 'timer';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    status.textContent = 'Timer Status: Finished!';
+                    alert('Timer finished!');
+                    return;
+                }
+                
+                timeLeft--;
+            } catch (error) {
+                console.error('Error in updateTimer:', error);
+                status.textContent = 'Timer Status: Error - ' + error.message;
+            }
+        }
+
+        // Initialize
+        console.log('Timer test page loaded');
+        console.log('Timer display element:', timerDisplay);
+        console.log('Timer element:', timer);
+    </script>
+</body>
+</html>
